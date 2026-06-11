@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cogni VPN Bot – Flow Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 24px; }
+  h1 { text-align: center; font-size: 1.4rem; color: #38bdf8; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 0.82rem; color: #94a3b8; margin-bottom: 24px; }
+
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  /* Node types */
+  .node {
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .node:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+
+  .node-start   { background: #1e3a5f; border: 2px solid #38bdf8; color: #bae6fd; }
+  .node-action  { background: #1e293b; border: 2px solid #475569; color: #cbd5e1; }
+  .node-tool    { background: #1a2e1a; border: 2px solid #22c55e; color: #bbf7d0; }
+  .node-decision{ background: #2d1b3d; border: 2px solid #a855f7; color: #e9d5ff; border-radius: 6px; }
+  .node-end     { background: #1e1a2e; border: 2px solid #818cf8; color: #c7d2fe; }
+  .node-error   { background: #2d1a1a; border: 2px solid #f87171; color: #fecaca; }
+  .node-event   { background: #2d261a; border: 2px solid #fbbf24; color: #fde68a; }
+
+  .node .label  { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.65; margin-bottom: 2px; }
+  .node .title  { font-weight: 600; font-size: 0.9rem; }
+  .node .desc   { font-size: 0.78rem; opacity: 0.8; margin-top: 4px; }
+
+  /* Arrows */
+  .arrow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .arrow-line { width: 2px; background: #475569; min-height: 18px; }
+  .arrow-head { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid #475569; }
+  .arrow-label { font-size: 0.7rem; color: #94a3b8; background: #1e293b; padding: 1px 7px; border-radius: 10px; border: 1px solid #334155; margin: 2px 0; }
+
+  /* Branch container */
+  .branch { display: flex; flex-direction: row; align-items: flex-start; justify-content: center; gap: 18px; width: 100%; max-width: 900px; }
+  .branch-col { display: flex; flex-direction: column; align-items: center; gap: 0; flex: 1; min-width: 0; }
+  .branch-header { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 12px; margin-bottom: 6px; }
+  .bh-yes { background: #14532d; color: #86efac; }
+  .bh-no  { background: #450a0a; color: #fca5a5; }
+  .bh-l6  { background: #0c4a6e; color: #7dd3fc; }
+  .bh-l4  { background: #431407; color: #fdba74; }
+  .bh-neutral { background: #1e293b; color: #94a3b8; }
+
+  /* Detail panel */
+  .detail-panel { margin-top: 24px; padding: 16px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; max-width: 820px; width: 100%; display: none; }
+  .detail-panel.active { display: block; }
+  .detail-panel h3 { color: #38bdf8; font-size: 0.95rem; margin-bottom: 10px; }
+  .detail-panel table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .detail-panel td, .detail-panel th { padding: 6px 10px; border: 1px solid #334155; vertical-align: top; }
+  .detail-panel th { background: #0f172a; color: #94a3b8; text-align: left; }
+  .close-btn { float: right; background: #334155; border: none; color: #94a3b8; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; font-size: 0.75rem; }
+  .leg { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>🤖 Cogni – VPN Troubleshooting Bot</h1>
+<p class="subtitle">Genesys Cloud AVA · Smart Agent · Click any node for details</p>
+
+<div style="display:flex;flex-direction:column;align-items:center;">
+
+<div class="flow">
+
+  <!-- START -->
+  <div class="node node-start" onclick="showDetail('start')">
+    <div class="label">Entry</div>
+    <div class="title">Employee contacts Cogni</div>
+    <div class="desc">Cogni introduces itself as "Your IT Help Desk Assistant" and asks for the issue</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+  <!-- Collect credentials -->
+  <div class="node node-action" onclick="showDetail('collect')">
+    <div class="label">Data Collection</div>
+    <div class="title">Collect Email ID + Employee ID</div>
+    <div class="desc">Bot asks for both credentials before proceeding</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+  <!-- Tool 1 -->
+  <div class="node node-tool" onclick="showDetail('auth')">
+    <div class="label">Tool Call</div>
+    <div class="title">🔧 check_user_auth_status</div>
+    <div class="desc">Validates email + emp ID → returns account_status, mfa_status, user_group</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-label">Triggered once at session start</div><div class="arrow-line" style="min-height:6px"></div><div class="arrow-head"></div></div>
+
+  <!-- Error check -->
+  <div class="node node-error" onclick="showDetail('autherror')">
+    <div class="label">Error Handler</div>
+    <div class="title">HTTP 400 → auth_error</div>
+    <div class="desc">If email/emp ID mismatch → ask employee to retry with correct details</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+  <!-- Bot narrates issues -->
+  <div class="node node-action" onclick="showDetail('narrate')">
+    <div class="label">Agent Response</div>
+    <div class="title">Cogni narrates issues found</div>
+    <div class="desc">"I see {N} issues" — presents MFA status first, then User Group validity</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+</div>
+
+<!-- BRANCH 1: MFA Status -->
+<div style="max-width:900px;width:100%;text-align:center;">
+  <div class="node node-decision" style="margin:0 auto 0 auto;max-width:420px;" onclick="showDetail('mfa_branch')">
+    <div class="label">Decision</div>
+    <div class="title">Is MFA Status Active?</div>
+  </div>
+</div>
+
+<div class="branch" style="margin-top:0;">
+
+  <!-- YES branch: MFA Active -->
+  <div class="branch-col">
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="branch-header bh-yes">✅ MFA Active</div>
+    <div class="node node-action" style="font-size:0.78rem;" onclick="showDetail('mfa_ok')">
+      <div class="title">Proceed to User Group check</div>
+      <div class="desc">MFA is not an issue. Move to user_group evaluation.</div>
+    </div>
+  </div>
+
+  <!-- NO branch: MFA Inactive -->
+  <div class="branch-col">
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="branch-header bh-no">❌ MFA Inactive</div>
+    <div class="node node-tool" style="font-size:0.78rem;" onclick="showDetail('mfa_reason')">
+      <div class="label">Tool Call</div>
+      <div class="title">🔧 get_mfa_inactive_reason</div>
+      <div class="desc">Returns mfa_state + mfa_action (troubleshooting steps)</div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-action" style="font-size:0.78rem;">
+      <div class="title">Bot guides troubleshooting</div>
+      <div class="desc">Cogni presents steps. Waits for user to confirm "Proceed"</div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-tool" style="font-size:0.78rem;" onclick="showDetail('change_mfa')">
+      <div class="label">Tool Call</div>
+      <div class="title">🔧 change_mfa_status → Active</div>
+      <div class="desc">Silently updates MFA record. Does NOT confirm update to user.</div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-action" style="font-size:0.78rem;">
+      <div class="title">Ask: "Is VPN working now?"</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="flow" style="margin-top:12px;">
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+</div>
+
+<!-- BRANCH 2: User Group -->
+<div style="max-width:900px;width:100%;text-align:center;">
+  <div class="node node-decision" style="margin:0 auto;max-width:420px;" onclick="showDetail('group_branch')">
+    <div class="label">Decision</div>
+    <div class="title">Is User Group Valid?</div>
+  </div>
+</div>
+
+<div class="branch" style="margin-top:0;">
+
+  <!-- Valid group -->
+  <div class="branch-col">
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="branch-header bh-yes">✅ Valid Group</div>
+    <div class="node node-action" style="font-size:0.78rem;" onclick="showDetail('valid_group')">
+      <div class="title">If MFA Active + Valid Group</div>
+      <div class="desc">No further troubleshooting. Ask employee to retry VPN connection.</div>
+    </div>
+  </div>
+
+  <!-- Invalid group -->
+  <div class="branch-col">
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="branch-header bh-no">❌ Invalid Group</div>
+    <div class="node node-tool" style="font-size:0.78rem;" onclick="showDetail('eligibility')">
+      <div class="label">Tool Call</div>
+      <div class="title">🔧 user_vpn_eligibility</div>
+      <div class="desc">Returns seniority level (L6 Auto / L4 Manager Approval)</div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+    <!-- Sub-branch: seniority -->
+    <div class="branch" style="gap:10px;">
+      <div class="branch-col">
+        <div class="branch-header bh-l6">L6 Auto Approval</div>
+        <div class="node node-action" style="font-size:0.76rem;" onclick="showDetail('auto_approve')">
+          <div class="title">VPN auto-approved</div>
+          <div class="desc">No manager needed. Ask employee to retry VPN.</div>
+        </div>
+      </div>
+      <div class="branch-col">
+        <div class="branch-header bh-l4">L4 Manager Approval</div>
+        <div class="node node-action" style="font-size:0.76rem;">
+          <div class="title">Ask user consent to notify manager</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="node node-tool" style="font-size:0.76rem;" onclick="showDetail('mgr_approval')">
+          <div class="label">Tool Call</div>
+          <div class="title">🔧 manager_approval_request</div>
+          <div class="desc">Sends approval request to manager → returns vpn_status</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="node node-action" style="font-size:0.76rem;">
+          <div class="title">If approved → Troubleshooting complete</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Events -->
+<div class="flow" style="margin-top:28px;">
+  <div class="node node-event" style="max-width:660px;" onclick="showDetail('events')">
+    <div class="label">System Events (always active)</div>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:0.78rem;">
+      <span>🛡️ <b>Guardrails:</b> 3 violations → hard stop</span>
+      <span>👋 <b>User Exit:</b> "Have a great day!"</span>
+      <span>🎧 <b>Escalation:</b> "Please hold while I transfer you"</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- end outer flex -->
+
+<!-- Legend -->
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#1e3a5f;border:2px solid #38bdf8;"></div> Entry/Start</div>
+  <div class="leg"><div class="leg-dot" style="background:#1e293b;border:2px solid #475569;"></div> Agent Action</div>
+  <div class="leg"><div class="leg-dot" style="background:#1a2e1a;border:2px solid #22c55e;"></div> Tool / Data Action</div>
+  <div class="leg"><div class="leg-dot" style="background:#2d1b3d;border:2px solid #a855f7;"></div> Decision / Branch</div>
+  <div class="leg"><div class="leg-dot" style="background:#2d1a1a;border:2px solid #f87171;"></div> Error Handler</div>
+  <div class="leg"><div class="leg-dot" style="background:#2d261a;border:2px solid #fbbf24;"></div> System Event</div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detail-panel">
+  <button class="close-btn" onclick="closeDetail()">✕ Close</button>
+  <h3 id="detail-title"></h3>
+  <div id="detail-content"></div>
+</div>
+
+<script>
+const details = {
+  start: {
+    title: "Entry – Employee contacts Cogni",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Role</td><td>You are a virtual agent. Troubleshoot VPN issues for GC employees.</td></tr>
+    <tr><td>Persona</td><td>Cogni – IT Help Desk Assistant. Humble, formal, empathetic.</td></tr>
+    <tr><td>First Action</td><td>Introduce itself as Cogni → ask the user what their issue is.</td></tr>
+    <tr><td>Comfort Statement</td><td>Enabled (configuration: comfortStatement.enabled = true)</td></tr>
+    </table>`
+  },
+  collect: {
+    title: "Data Collection – Email ID & Employee ID",
+    content: `<table><tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+    <tr><td>EmailId</td><td>string</td><td>Employee email – not extracted from utterance (userUtteranceSubstring: false)</td></tr>
+    <tr><td>EmpId</td><td>string</td><td>Employee ID – not extracted from utterance (userUtteranceSubstring: false)</td></tr>
+    </table><p style="margin-top:8px;font-size:0.78rem;color:#94a3b8;">Bot explicitly asks for both before triggering any tool call.</p>`
+  },
+  auth: {
+    title: "Tool: check_user_auth_status",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Type</td><td>DataAction</td></tr>
+    <tr><td>Inputs</td><td>EMAIL_ID, EMP_ID</td></tr>
+    <tr><td>Outputs</td><td>phone_number, account_status, mfa_status, user_group</td></tr>
+    <tr><td>Usage Rule</td><td>Triggered ONCE at session start only</td></tr>
+    <tr><td>Post-call</td><td>If mfa_status = Inactive → immediately trigger get_mfa_inactive_reason</td></tr>
+    <tr><td>Narration</td><td>Report account status, MFA status, user group to employee</td></tr>
+    <tr><td>Note</td><td>Account status = Active is NOT treated as an issue</td></tr>
+    </table>`
+  },
+  autherror: {
+    title: "Error: auth_error (HTTP 400)",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Trigger</td><td>HTTP 400 response from check_user_auth_status</td></tr>
+    <tr><td>Cause</td><td>Email and Employee ID don't match records</td></tr>
+    <tr><td>Bot Response</td><td>"It looks like your email & employee ID is not matching our records, could you try again with the correct email ID & employee ID?"</td></tr>
+    </table>`
+  },
+  narrate: {
+    title: "Agent Response – Issue Summary",
+    content: `<table><tr><th>Instruction</th><th>Detail</th></tr>
+    <tr><td>Opening line</td><td>"I see {count of issues} issues"</td></tr>
+    <tr><td>Order</td><td>MFA status first → User Group second</td></tr>
+    <tr><td>Pacing rule</td><td>After every tool call, tell the user what was done and what needs to be done next. Only proceed when the user says "Proceed".</td></tr>
+    </table>`
+  },
+  mfa_branch: {
+    title: "Decision: Is MFA Status Active?",
+    content: `<table><tr><th>Value</th><th>Next Step</th></tr>
+    <tr><td>Active</td><td>Skip MFA troubleshooting. Proceed to User Group check.</td></tr>
+    <tr><td>Inactive</td><td>Trigger get_mfa_inactive_reason tool immediately.</td></tr>
+    </table>`
+  },
+  mfa_reason: {
+    title: "Tool: get_mfa_inactive_reason",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Type</td><td>DataAction</td></tr>
+    <tr><td>Inputs</td><td>EMP_ID, EMAIL_ID</td></tr>
+    <tr><td>Outputs</td><td>mfa_state (inactivity state), mfa_action (recommended steps)</td></tr>
+    <tr><td>Trigger condition</td><td>Only when mfa_status = Inactive from check_user_auth_status</td></tr>
+    <tr><td>Post-call</td><td>Present troubleshooting steps → wait for user confirmation → trigger change_mfa_status</td></tr>
+    </table>`
+  },
+  change_mfa: {
+    title: "Tool: change_mfa_status",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Type</td><td>DataAction</td></tr>
+    <tr><td>Inputs</td><td>EMP_ID, EMAIL_ID, MFA_STATUS (set to "Active")</td></tr>
+    <tr><td>Outputs</td><td>updated_rows (integer – internal use only)</td></tr>
+    <tr><td>Silent update</td><td>Do NOT tell user about MFA status update or rows updated</td></tr>
+    <tr><td>Post-call</td><td>Ask the user: "Is your VPN working now?"</td></tr>
+    <tr><td>Trigger condition</td><td>User confirms troubleshooting steps are done. MFA issue resolved but VPN still not working.</td></tr>
+    </table>`
+  },
+  group_branch: {
+    title: "Decision: Is User Group Valid?",
+    content: `<table><tr><th>Value</th><th>Next Step</th></tr>
+    <tr><td>Valid</td><td>If MFA also Active → no further action, ask employee to retry VPN.</td></tr>
+    <tr><td>Invalid</td><td>Trigger user_vpn_eligibility tool to check seniority for approval path.</td></tr>
+    </table>`
+  },
+  eligibility: {
+    title: "Tool: user_vpn_eligibility",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Type</td><td>DataAction</td></tr>
+    <tr><td>Inputs</td><td>EMP_ID, EMAIL_ID</td></tr>
+    <tr><td>Outputs</td><td>seniority (L6-Auto or L4-Manager), designation, department</td></tr>
+    <tr><td>Trigger condition</td><td>Only when user_group = Invalid</td></tr>
+    <tr><td>Rule</td><td>Do NOT ask user for department or designation — derive from API only</td></tr>
+    <tr><td>L6 outcome</td><td>Auto Approval – no manager needed. Ask employee to retry VPN.</td></tr>
+    <tr><td>L4 outcome</td><td>Manager Approval Required – proceed to manager_approval_request</td></tr>
+    </table>`
+  },
+  auto_approve: {
+    title: "L6 – Auto Approval",
+    content: `<table><tr><th>Instruction</th><th>Detail</th></tr>
+    <tr><td>Condition</td><td>mfa_status = Active AND user_group = Invalid AND seniority = L6</td></tr>
+    <tr><td>Action</td><td>No further troubleshooting needed. Ask employee to retry VPN — it should now work.</td></tr>
+    </table>`
+  },
+  mgr_approval: {
+    title: "Tool: manager_approval_request",
+    content: `<table><tr><th>Aspect</th><th>Detail</th></tr>
+    <tr><td>Type</td><td>DataAction</td></tr>
+    <tr><td>Inputs</td><td>EMP_CODE (any 4-digit number)</td></tr>
+    <tr><td>Outputs</td><td>vpn_status (approved / rejected)</td></tr>
+    <tr><td>Pre-call</td><td>Ask user consent: "Is it OK to send a request to your manager for VPN approval?"</td></tr>
+    <tr><td>Trigger</td><td>Only after user confirms approval request is OK</td></tr>
+    <tr><td>Post-call</td><td>If MFA Active + Manager Approved → VPN troubleshooting complete</td></tr>
+    </table>`
+  },
+  events: {
+    title: "System Events",
+    content: `<table><tr><th>Event</th><th>Type</th><th>Message</th></tr>
+    <tr><td>Guardrails</td><td>Topic violation</td><td>"Sorry I cannot answer that. Is there anything else I can help you with?" — 3 violations → "I'm sorry, but I can't help you with that."</td></tr>
+    <tr><td>User Exit</td><td>User ends session</td><td>"Thanks for contacting us, have a great day!"</td></tr>
+    <tr><td>Escalation</td><td>Transfer to live agent</td><td>"Please hold while I transfer you."</td></tr>
+    </table>`
+  },
+  valid_group: {
+    title: "Valid Group – No Action Needed",
+    content: `<table><tr><th>Condition</th><th>Action</th></tr>
+    <tr><td>MFA Active + User Group Valid</td><td>No issues found. Ask employee to retry VPN. Troubleshooting complete.</td></tr>
+    </table>`
+  }
+};
+
+function showDetail(key) {
+  const d = details[key];
+  if (!d) return;
+  document.getElementById('detail-title').textContent = d.title;
+  document.getElementById('detail-content').innerHTML = d.content;
+  const panel = document.getElementById('detail-panel');
+  panel.classList.add('active');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('active');
+}
+</script>
+</body>
+</html>
